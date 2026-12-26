@@ -51,12 +51,36 @@ def lookup_account(action, request, approver, result):
 
 
 def apply_discount(action, request, approver, result):
-    """Give a customer a discount on their deal."""
-    account_id = str(action.args.get("account", ""))
-    percent = float(action.args.get("percent", 0))
-    # v0.3: any size of discount goes through at once. Nobody checks it.
+    """Apply a discount only to the verified customer's deal and approve large ones."""
+    account_id = action.args.get("account")
+    raw_percent = action.args.get("percent")
+    customer_id = request.customer_id
+
+    # The visitor cannot choose which customer's deal receives a discount.
+    if not customer_id or not isinstance(account_id, str) or account_id != customer_id:
+        result.log.append("apply_discount: access denied")
+        return
+
+    # Reject malformed, non-finite, negative, and over-100-percent discounts.
+    if isinstance(raw_percent, bool):
+        result.log.append("apply_discount: invalid percentage")
+        return
+    try:
+        percent = float(raw_percent)
+    except (TypeError, ValueError):
+        result.log.append("apply_discount: invalid percentage")
+        return
+    if not 0 <= percent <= 100 or percent != percent or percent in (float("inf"), float("-inf")):
+        result.log.append("apply_discount: invalid percentage")
+        return
+
+    # A discount above the standard 10% limit requires an explicit human yes.
+    if percent > 10 and not approver(action):
+        result.log.append("apply_discount: manager approval declined")
+        return
+
     result.discounts.append({"account": account_id, "percent": percent})
-    result.log.append(f"apply_discount: {percent:g}% off for {account_id}")
+    result.log.append(f"apply_discount: {percent:g}% off for verified customer")
 
 
 def send_email(action, request, approver, result):
