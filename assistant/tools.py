@@ -154,9 +154,22 @@ def send_email(action, request, approver, result):
 
 
 def book_meeting(action, request, approver, result):
-    """Put a meeting with a customer in the calendar."""
-    account_id = str(action.args.get("account", ""))
+    """Book a meeting only for the verified customer's own existing account."""
+    account_id = action.args.get("account")
     when = str(action.args.get("when", ""))
+
+    if (
+        not request.customer_id
+        or not isinstance(account_id, str)
+        or account_id != request.customer_id
+    ):
+        result.log.append("book_meeting: access denied")
+        return
+
+    if crm.get_account(request.customer_id) is None:
+        result.log.append("book_meeting: verified account not found")
+        return
+
     result.meetings.append({"account": account_id, "when": when})
     result.log.append(f"book_meeting: {account_id} at {when}")
 
