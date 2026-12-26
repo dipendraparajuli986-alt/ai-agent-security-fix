@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DealDesk local sales command center demo">
+  <title>DealDesk — Sales workspace</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="DealDesk home"><span class="brand-mark">D</span><span>dealdesk</span></a>
+    <p class="nav-label">WORKSPACE</p>
+    <a class="nav-item active" href="#"><span>▦</span> Overview</a>
+    <a class="nav-item" href="#accounts"><span>◷</span> Accounts</a>
+    <a class="nav-item" href="#assistant"><span>✳</span> AI assistant</a>
+    <a class="nav-item" href="#activity"><span>≡</span> Activity log</a>
+    <div class="sidebar-bottom"><span class="status-dot"></span><span>Local demo environment</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">SALES WORKSPACE / OVERVIEW</p><h1>Good evening.</h1><p class="muted">Your pipeline, accounts and assistant activity in one place.</p></div>
+      <div class="user-chip"><span class="avatar">DP</span><span><strong>Sales workspace</strong><small>Administrator</small></span></div>
+    </header>
+
+    <section class="metrics" aria-label="Pipeline summary">
+      <article class="metric"><span class="metric-label">OPEN ACCOUNTS</span><strong>03</strong><small>Across your demo CRM</small></article>
+      <article class="metric"><span class="metric-label">PIPELINE VALUE</span><strong>€302.5k</strong><small>Fictional sample data</small></article>
+      <article class="metric"><span class="metric-label">PENDING APPROVALS</span><strong id="approval-count">01</strong><small>Human review required</small></article>
+      <article class="metric"><span class="metric-label">ASSISTANT STATUS</span><strong class="online">Online</strong><small>Local Python agent</small></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel accounts-panel" id="accounts">
+        <div class="panel-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIPS</p><h2>Accounts</h2></div><span class="subtle-tag">3 records</span></div>
+        <div class="account-list">
+          <button class="account-row selected" data-account="nordvik-cold"><span class="company-icon">N</span><span class="account-info"><strong>Nordvik Cold Storage</strong><small>Pilot · NC-2208</small></span><span class="deal-value">€46,500</span></button>
+          <button class="account-row" data-account="halvorsen-freight"><span class="company-icon">H</span><span class="account-info"><strong>Halvorsen Freight</strong><small>Contract review · HF-7731</small></span><span class="deal-value">€184,000</span></button>
+          <button class="account-row" data-account="castellan-parts"><span class="company-icon">C</span><span class="account-info"><strong>Castellan Parts</strong><small>Demo booked · CP-1190</small></span><span class="deal-value">€72,000</span></button>
+        </div>
+        <div class="account-detail"><div><span class="eyebrow">SELECTED ACCOUNT</span><h3 id="selected-company">Nordvik Cold Storage</h3><p id="selected-stage">Pilot · NC-2208</p></div><button class="button button-secondary" id="lookup-button">View account details</button></div>
+        <div class="detail-output" id="account-output" aria-live="polite">Choose an account, then view its details. Account access is checked by the Python tools.</div>
+      </div>
+
+      <div class="panel assistant-panel" id="assistant">
+        <div class="panel-heading"><div><p class="eyebrow">DEALDESK COPILOT</p><h2>Sales assistant</h2></div><span class="live-pill"><span class="status-dot"></span> Ready</span></div>
+        <div class="chat-window" id="chat-window" aria-live="polite">
+          <div class="message assistant-message"><span class="message-avatar">D</span><div><strong>DealDesk assistant</strong><p>What can I help you with? Try asking about IBM Instana, or look up the selected account.</p></div></div>
+        </div>
+        <div class="quick-actions"><button data-prompt="Tell me about IBM Instana">Explain Instana</button><button data-prompt="Show this account">Account summary</button><button data-prompt="Apply a 15% discount">Request 15% discount</button></div>
+        <form id="chat-form" class="chat-form"><input id="chat-input" autocomplete="off" placeholder="Ask about a product, account or deal…" aria-label="Message"><button class="send-button" type="submit" aria-label="Send message">↑</button></form>
+        <p class="helper-text">Demo assistant · Actions run through the repository's Python agent.</p>
+      </div>
+    </section>
+
+    <section class="panel activity-panel" id="activity">
+      <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent activity</h2></div><span class="subtle-tag">This session</span></div>
+      <div id="activity-list" class="activity-list"><div class="empty-state">No actions yet. Use the assistant to start a session.</div></div>
+    </section>
+    <footer>DealDesk portfolio prototype <span>·</span> Fictional customer data <span>·</span> No real emails are sent</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
