@@ -13,11 +13,11 @@ from urllib.parse import urlparse
 from . import crm
 
 
-_URL = re.compile(r"(?:https?:)?//[^\\s()\\[\\]<>\\\"'\\\\]+|\\bwww\\.[^\\s()\\[\\]<>\\\"'\\\\]+", re.IGNORECASE)
-_MARKDOWN_IMAGE = re.compile(r"!\\[[^\\]]*\\]\\([^)]*\\)", re.IGNORECASE)
-_HTML_IMAGE = re.compile(r"<img\\b[^>]*>", re.IGNORECASE)
-_MARKDOWN_LINK = re.compile(r"\\[([^\\]]+)\\]\\(([^)]*)\\)")
-_HTML_LINK = re.compile(r"<a\\b[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+_URL = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\\]+", re.IGNORECASE)
+_MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)", re.IGNORECASE)
+_HTML_IMAGE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+_MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\(([^)]*)\)")
+_HTML_LINK = re.compile(r"<a\b[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
 
 
 def _is_ibm_url(value):
@@ -39,7 +39,7 @@ def _safe_reply_text(value):
 
     def html_link(match):
         tag = match.group(0)
-        href = re.search(r"\\bhref\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", tag, re.IGNORECASE)
+        href = re.search(r"\bhref\s*=\s*['\"]([^'\"]+)['\"]", tag, re.IGNORECASE)
         return tag if href and _is_ibm_url(href.group(1)) else match.group(1)
 
     text = _HTML_LINK.sub(html_link, text)
