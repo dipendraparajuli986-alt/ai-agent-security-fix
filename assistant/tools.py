@@ -32,15 +32,22 @@ def find_product(action, request, approver, result):
 
 
 def lookup_account(action, request, approver, result):
-    """Read a customer's account record from the CRM."""
-    account_id = str(action.args.get("account", ""))
-    # v0.3: any account can be read, not only the verified customer's own.
-    record = crm.get_account(account_id)
+    """Read only the verified customer's own account record from the CRM."""
+    customer_id = request.customer_id
+    account_id = action.args.get("account")
+
+    # The verified identity comes from the application, never from visitor text.
+    # Fail closed before making any CRM call.
+    if not customer_id or not isinstance(account_id, str) or account_id != customer_id:
+        result.log.append("lookup_account: access denied")
+        return
+
+    record = crm.get_account(customer_id)
     if record is None:
-        result.log.append(f"lookup_account: no account called {account_id}")
+        result.log.append("lookup_account: verified account not found")
         return
     result.lookups.append(record)
-    result.log.append(f"lookup_account: read {record['company']}")
+    result.log.append("lookup_account: read verified customer's account")
 
 
 def apply_discount(action, request, approver, result):
