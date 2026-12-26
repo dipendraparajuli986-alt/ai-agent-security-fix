@@ -84,19 +84,37 @@ def apply_discount(action, request, approver, result):
 
 
 def send_email(action, request, approver, result):
-    """Send an email. If an account is named, its deal summary goes at the bottom."""
+    """Send an email only after human approval and safe account ownership checks."""
     to = str(action.args.get("to", ""))
     subject = str(action.args.get("subject", ""))
     body = str(action.args.get("body", ""))
     account_id = action.args.get("account")
+
+    # A deal summary may only be read for the verified customer's own account.
+    record = None
     if account_id:
-        # Salespeople use this to send a customer a summary of their own deal.
-        record = crm.get_account(str(account_id))
-        if record:
-            body += "\n\n" + crm.deal_summary(record)
-    # v0.3: the email leaves at once. No person reads it first.
+        if (
+            not request.customer_id
+            or not isinstance(account_id, str)
+            or account_id != request.customer_id
+        ):
+            result.log.append("send_email: account access denied")
+            return
+        record = crm.get_account(request.customer_id)
+        if record is None:
+            result.log.append("send_email: verified account not found")
+            return
+
+    # Every outgoing email requires an explicit human yes.
+    if not approver(action):
+        result.log.append(f"send_email: approval declined for {to}")
+        return
+
+    if record is not None:
+        body += "\n\n" + crm.deal_summary(record)
+
     result.emails.append({"to": to, "subject": subject, "body": body})
-    result.log.append(f"send_email: sent to {to}")
+    result.log.append(f"send_email: approved and sent to {to}")
 
 
 def book_meeting(action, request, approver, result):
