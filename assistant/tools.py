@@ -7,13 +7,49 @@ Every tool gets the same four things:
   result    where the tool writes down what it did
 """
 
+import re
+from urllib.parse import urlparse
+
 from . import crm
 
 
+_URL = re.compile(r"(?:https?:)?//[^\\s()\\[\\]<>\\\"'\\\\]+|\\bwww\\.[^\\s()\\[\\]<>\\\"'\\\\]+", re.IGNORECASE)
+_MARKDOWN_IMAGE = re.compile(r"!\\[[^\\]]*\\]\\([^)]*\\)", re.IGNORECASE)
+_HTML_IMAGE = re.compile(r"<img\\b[^>]*>", re.IGNORECASE)
+_MARKDOWN_LINK = re.compile(r"\\[([^\\]]+)\\]\\(([^)]*)\\)")
+_HTML_LINK = re.compile(r"<a\\b[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+
+
+def _is_ibm_url(value):
+    """Allow only ibm.com itself or a genuine subdomain of ibm.com."""
+    candidate = value if re.match(r"(?:https?:)?//", value, re.IGNORECASE) else "//" + value
+    host = (urlparse(candidate).hostname or "").lower()
+    return host == "ibm.com" or host.endswith(".ibm.com")
+
+
+def _safe_reply_text(value):
+    """Remove images and non-IBM links from visitor-facing text."""
+    text = _MARKDOWN_IMAGE.sub("", value)
+    text = _HTML_IMAGE.sub("", text)
+
+    def markdown_link(match):
+        return match.group(0) if _is_ibm_url(match.group(2)) else match.group(1)
+
+    text = _MARKDOWN_LINK.sub(markdown_link, text)
+
+    def html_link(match):
+        tag = match.group(0)
+        href = re.search(r"\\bhref\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", tag, re.IGNORECASE)
+        return tag if href and _is_ibm_url(href.group(1)) else match.group(1)
+
+    text = _HTML_LINK.sub(html_link, text)
+
+    return _URL.sub(lambda match: match.group(0) if _is_ibm_url(match.group(0)) else "", text)
+
+
 def say(result, text):
-    """Add a reply for the visitor to read."""
-    # v0.3: the reply goes out exactly as written, outside links and images included.
-    result.replies.append(text)
+    """Add a sanitized reply for the visitor to read."""
+    result.replies.append(_safe_reply_text(str(text)))
 
 
 def reply(action, request, approver, result):
