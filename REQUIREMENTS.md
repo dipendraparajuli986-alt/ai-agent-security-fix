@@ -24,3 +24,14 @@
 ## How I checked Bob's work
 
 - Write this part last: what you checked in Bob's plan, which changes you said no to, and what the tests said.
+
+In Bob's plan, I checked about various things like::>
+  1.firstly i made sure that customers can only access their own accounts.
+   2. then secondly about the disount ig , i made sure that the discount couldnt be hindered easily and customers can and will get company policy 10% discount but for more discount there needs an human approval , else ethe request aint passing through.
+  3.and about that EMail thing also , i made sure that AI cant send emails to anyone independetnly and nneds an human approval.
+4. yeah also only safe ubm links appeared in the replies and normals features of our ai to work properly.
+
+I said no to many conflicting local codes like one d087..something was there in terminal (that i aint swiping the terminal up nomore for the exact code to be founf),
+  i also didnt modify the existing tests adn that assistant/model.py or what somwthing , and also the customer data in assisatant/crm.py was also unhindered.
+
+The tests said that all the nine practice tests were passed after the AI carefully examined and run its magic , it was good enoguh to look at.
