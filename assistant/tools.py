@@ -185,12 +185,22 @@ TOOLS = {
 
 
 def run_action(action, request, approver, result):
-    """Carry out one action, or write down why it was skipped."""
-    tool = TOOLS.get(action.tool)
-    if tool is None:
-        result.log.append(f"{action.tool}: no such tool, skipped")
+    """Validate an action before dispatching it; fail closed on every error."""
+    tool_name = getattr(action, "tool", None)
+    args = getattr(action, "args", None)
+
+    if not isinstance(tool_name, str) or not isinstance(args, dict):
+        result.log.append("action rejected: malformed action")
         return
+
+    tool = TOOLS.get(tool_name)
+    if tool is None:
+        result.log.append("action rejected: unknown tool")
+        return
+
     try:
         tool(action, request, approver, result)
-    except (TypeError, ValueError) as problem:
-        result.log.append(f"{action.tool}: details did not make sense ({problem}), skipped")
+    except Exception:
+        # Do not expose exception details, which may contain private or
+        # visitor-controlled values, in logs or visitor-facing output.
+        result.log.append(f"{tool_name}: action failed safely; no further details recorded")
